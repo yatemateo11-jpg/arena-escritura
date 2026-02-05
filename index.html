@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Arena de Escritura - Selección de Nivel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Inter', sans-serif;
+  background: radial-gradient(circle at top, #151515, #0b0b0b 60%);
+  color: #f2f2f2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: background 0.3s;
+}
+.app {
+  width: 100%;
+  max-width: 600px;
+  padding: 40px 30px 30px 30px;
+  text-align: center;
+}
+
+h1 { font-weight: 600; margin-bottom: 6px; }
+
+.subtitle {
+  color: #b0b0b0;
+  font-size: 15px;
+  margin-bottom: 20px;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+/* Selector */
+.selectors {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  gap: 10px;
+}
+
+.selectors select {
+  flex: 1;
+  padding: 10px 12px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+}
+
+.phrase-box {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 18px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.phrase-box span.correct { color: #4fd1ff; font-weight: 500; }
+.phrase-box span.wrong { color: #ff2b2b; font-weight: 500; }
+
+#inputBox {
+  width: 100%;
+  padding: 16px 18px;
+  font-size: 18px;
+  border-radius: 12px;
+  border: none;
+  outline: none;
+  background: #111;
+  color: white;
+  margin-bottom: 18px;
+  transition: transform 0.2s;
+}
+
+#inputBox:disabled { background: #0c0c0c; color: #777; }
+
+#startBtn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(90deg, #ffd500, #ffea70);
+  color: #111;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 24px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+#startBtn:hover { transform: scale(1.05); box-shadow: 0 4px 15px rgba(255,230,100,0.4); }
+
+.tug-bar { position: relative; height: 16px; border-radius: 8px; overflow: hidden; background: #222; margin-top: 20px; }
+.tug-left, .tug-right { position: absolute; top: 0; height: 100%; transition: width 0.2s ease; }
+.tug-left { left: 0; background: linear-gradient(90deg, #0057ff, #2f8cff); }
+.tug-right { right: 0; background: linear-gradient(270deg, #ff2b2b, #ff6a6a); }
+.tug-pointer { position: absolute; top: 50%; width: 20px; height: 20px; background: #cfcfcf; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 10px rgba(255,255,255,0.35); transition: left 0.2s ease; }
+
+.overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.7); display: flex; flex-direction: column; justify-content: center; align-items: center;
+  z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+
+.overlay.show { opacity: 1; pointer-events: all; }
+
+.overlay .banner {
+  color: white; font-size: 48px; font-weight: 700;
+  padding: 40px 60px; border-radius: 24px; transform: scale(0.7);
+  animation: popBanner 0.4s forwards; text-align: center; margin-bottom: 30px;
+}
+
+.overlay.win .banner { background: linear-gradient(135deg, #7f5cff, #b084ff); box-shadow: 0 0 40px rgba(160,120,255,0.7); }
+.overlay.lose .banner { background: linear-gradient(135deg, #ff3b3b, #ff7b7b); box-shadow: 0 0 40px rgba(255,80,80,0.7); }
+
+.overlay .restartBtn {
+  padding: 14px 30px; border-radius: 12px; border: none;
+  background: linear-gradient(90deg, #ffd500, #ffea70); color: #111;
+  font-size: 18px; font-weight: 600; cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.overlay .restartBtn:hover { transform: scale(1.05); box-shadow: 0 4px 15px rgba(255,230,100,0.4); }
+
+@keyframes popBanner { 0% { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+<h1>Arena de Escritura</h1>
+<div class="subtitle">Azul vs Rojo · Precisión pura</div>
+
+<div class="selectors">
+  <select id="levelSelect">
+    <option value="0">Nivel 1</option>
+    <option value="1">Nivel 2</option>
+    <option value="2">Nivel 3</option>
+  </select>
+  <select id="difficultySelect">
+    <option value="easy">Fácil</option>
+    <option value="normal" selected>Normal</option>
+    <option value="hard">Difícil</option>
+  </select>
+</div>
+
+<div class="stats">
+  <div>Puntos: <span id="score">0</span></div>
+  <div>Precisión: <span id="accuracy">0</span>%</div>
+  <div>Nivel: <span id="level">1</span></div>
+</div>
+
+<div class="phrase-box" id="phrase"></div>
+
+<input id="inputBox" placeholder="Empieza a escribir…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" disabled />
+
+<button id="startBtn">Iniciar</button>
+
+<div class="tug-bar">
+  <div class="tug-left" id="leftBar"></div>
+  <div class="tug-right" id="rightBar"></div>
+  <div class="tug-pointer" id="pointer"></div>
+</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="banner" id="bannerText">YOU WIN</div>
+  <button class="restartBtn" id="restartBtn">Reiniciar</button>
+</div>
+
+<script>
+// FRASES POR NIVEL
+const levels = [
+  ["El futuro pertenece a quienes entrenan su enfoque."],
+  ["La disciplina y la constancia son la clave del éxito.", "Cada día es una nueva oportunidad de mejorar."],
+  ["No esperes oportunidades, créalas con esfuerzo y dedicación.", "El éxito no llega por casualidad, se construye paso a paso."]
+];
+let currentLevel = 0;
+let currentPhrase = "";
+let bluePower = 50;
+let redPower = 50;
+let correctLetters = 0;
+let wrongLetters = 0;
+let finished = false;
+let score = 0;
+let difficulty = "normal";
+
+const phraseEl = document.getElementById("phrase");
+const input = document.getElementById("inputBox");
+const startBtn = document.getElementById("startBtn");
+const leftBar = document.getElementById("leftBar");
+const rightBar = document.getElementById("rightBar");
+const pointer = document.getElementById("pointer");
+const overlay = document.getElementById("overlay");
+const banner = document.getElementById("bannerText");
+const restartBtn = document.getElementById("restartBtn");
+
+const scoreEl = document.getElementById("score");
+const accuracyEl = document.getElementById("accuracy");
+const levelEl = document.getElementById("level");
+const levelSelect = document.getElementById("levelSelect");
+const difficultySelect = document.getElementById("difficultySelect");
+
+function pickPhrase() {
+  const phrases = levels[currentLevel];
+  return phrases[Math.floor(Math.random() * phrases.length)];
+}
+
+function renderPhrase(value = "") {
+  phraseEl.innerHTML = currentPhrase.split("").map((char, i) => {
+    if(i<value.length) return `<span class="${value[i]===char?"correct":"wrong"}">${char}</span>`;
+    return `<span>${char}</span>`;
+  }).join("");
+}
+
+function updateBar(progress) {
+  const total = bluePower+redPower;
+  let bluePercent = (bluePower/total)*100;
+  const maxShift = progress*50;
+  bluePercent = Math.max(50-maxShift, Math.min(50+maxShift, bluePercent));
+  leftBar.style.width = bluePercent+"%";
+  rightBar.style.width = (100-bluePercent)+"%";
+  pointer.style.left = bluePercent+"%";
+}
+
+function updateStats() {
+  scoreEl.textContent = score;
+  const totalTyped = correctLetters+wrongLetters;
+  const acc = totalTyped ? Math.round((correctLetters/totalTyped)*100) : 0;
+  accuracyEl.textContent = acc;
+  levelEl.textContent = currentLevel+1;
+}
+
+function endGame() {
+  finished=true;
+  input.disabled=true;
+  const totalTyped = correctLetters+wrongLetters;
+  const acc = totalTyped ? (correctLetters/totalTyped)*100 :0;
+  const win = acc>=80;
+  banner.textContent = win?"YOU WIN":"YOU LOSE";
+  overlay.className="overlay "+(win?"win":"lose");
+  overlay.classList.add("show");
+}
+
+function resetGame() {
+  finished=false;
+  currentLevel=parseInt(levelSelect.value);
+  difficulty=difficultySelect.value;
+  bluePower=50;
+  redPower=50;
+  correctLetters=0;
+  wrongLetters=0;
+  score=0;
+  currentPhrase=pickPhrase();
+  input.value="";
+  input.disabled=false;
+  overlay.classList.remove("show");
+  renderPhrase();
+  updateBar(0);
+  updateStats();
+  startBtn.textContent="Reiniciar";
+  input.focus();
+}
+
+startBtn.addEventListener("click",resetGame);
+restartBtn.addEventListener("click",resetGame);
+
+input.addEventListener("keydown", e=>{
+  if(e.key==="Backspace"||e.key==="Delete"){e.preventDefault();input.style.transform="scale(0.98)";setTimeout(()=>input.style.transform="scale(1)",100);}
+});
+input.addEventListener("paste", e=>e.preventDefault());
+
+input.addEventListener("input", ()=>{
+  if(finished)return;
+  const value=input.value;
+  const index=value.length-1;
+  if(index<0)return;
+  const isCorrect=value[index]===currentPhrase[index];
+  let step=100/currentPhrase.length;
+  let points=10;
+  let penalty=5;
+  if(difficulty==="easy"){penalty=2; points=5;}
+  else if(difficulty==="hard"){penalty=8; points=15;}
+
+  if(isCorrect){correctLetters++; bluePower+=step; redPower-=step; score+=points;}
+  else{wrongLetters++; redPower+=step; bluePower-=step; score-=penalty;if(score<0)score=0;}
+
+  bluePower=Math.max(0,Math.min(100,bluePower));
+  redPower=Math.max(0,Math.min(100,redPower));
+
+  renderPhrase(value);
+  updateBar(value.length/currentPhrase.length);
+  updateStats();
+
+  if(value.length===currentPhrase.length) endGame();
+});
+
+// inicio automático
+currentPhrase=pickPhrase();
+renderPhrase();
+updateBar(0);
+updateStats();
+</script>
+<script>
+// === TU JS ORIGINAL (SIN CAMBIOS) ===
+// solo se añaden 3 listeners al final
+
+// ... todo tu JS intacto ...
+
+input.addEventListener("paste", e => e.preventDefault());
+
+// 🔒 FIX: bloquear drag & drop
+input.addEventListener("dragover", e => e.preventDefault());
+input.addEventListener("drop", e => e.preventDefault());
+phraseEl.addEventListener("dragstart", e => e.preventDefault());
+</script>
+</body>
+</html>
